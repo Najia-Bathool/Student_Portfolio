@@ -35,6 +35,12 @@ function createSqliteStore() {
   `);
 
   const countMessages = db.prepare("SELECT COUNT(*) AS total FROM contact_messages");
+  const recentMessages = db.prepare(`
+    SELECT id, name, email, message, created_at
+    FROM contact_messages
+    ORDER BY id DESC
+    LIMIT ?
+  `);
 
   return {
     engine: "sqlite",
@@ -45,6 +51,9 @@ function createSqliteStore() {
     async saveMessage(name, email, message) {
       const result = insertMessage.run(name, email, message);
       return Number(result.lastInsertRowid);
+    },
+    async getRecentMessages(limit = 20) {
+      return recentMessages.all(limit);
     }
   };
 }
@@ -90,6 +99,18 @@ async function createPostgresStore() {
         [name, email, message]
       );
       return result.rows[0].id;
+    },
+    async getRecentMessages(limit = 20) {
+      const result = await client.query(
+        `
+          SELECT id, name, email, message, created_at
+          FROM contact_messages
+          ORDER BY id DESC
+          LIMIT $1
+        `,
+        [limit]
+      );
+      return result.rows;
     }
   };
 }
@@ -107,6 +128,166 @@ function sendJson(response, statusCode, payload) {
     "Content-Type": "application/json; charset=utf-8"
   });
   response.end(JSON.stringify(payload));
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;"
+    };
+
+    return entities[character];
+  });
+}
+
+function renderAdminPage(messages, engine) {
+  const messageCards = messages.length
+    ? messages.map((entry) => `
+        <article class="message-card">
+          <div class="message-head">
+            <div>
+              <h2>${escapeHtml(entry.name)}</h2>
+              <p>${escapeHtml(entry.email)}</p>
+            </div>
+            <span>#${escapeHtml(entry.id)}</span>
+          </div>
+          <p class="message-body">${escapeHtml(entry.message)}</p>
+          <p class="message-time">${escapeHtml(entry.created_at)}</p>
+        </article>
+      `).join("")
+    : "<p class=\"empty-state\">No messages have been submitted yet.</p>";
+
+  return `<!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin View | Student Portfolio</title>
+    <style>
+      :root {
+        --bg: #0f1419;
+        --surface: #161d24;
+        --surface-strong: #1d2630;
+        --text: #eef2f6;
+        --muted: #9ba8b5;
+        --accent: #de6439;
+        --line: rgba(255, 255, 255, 0.1);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(180deg, #10151b 0%, #0b1015 100%);
+        color: var(--text);
+      }
+
+      main {
+        width: min(100% - 2rem, 960px);
+        margin: 0 auto;
+        padding: 2rem 0 4rem;
+      }
+
+      .hero, .message-card {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+      }
+
+      .hero {
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      h1, h2 { margin: 0; }
+
+      .hero p, .message-head p, .message-time, .meta-chip {
+        color: var(--muted);
+      }
+
+      .hero-top, .message-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: start;
+      }
+
+      .meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      .meta-chip {
+        padding: 0.7rem 0.9rem;
+        background: var(--surface-strong);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+      }
+
+      .message-list {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .message-card {
+        padding: 1.25rem;
+      }
+
+      .message-head span {
+        padding: 0.4rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(222, 100, 57, 0.14);
+        color: #ffb79d;
+      }
+
+      .message-body {
+        margin: 1rem 0;
+        line-height: 1.6;
+        white-space: pre-wrap;
+      }
+
+      .message-time {
+        margin: 0;
+        font-size: 0.92rem;
+      }
+
+      .empty-state {
+        padding: 2rem;
+        border: 1px dashed var(--line);
+        border-radius: 18px;
+        text-align: center;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <h1>Admin View</h1>
+            <p>Submitted contact messages for the student portfolio.</p>
+          </div>
+          <a href="${escapeHtml(applySiteUrl("__SITE_URL__/"))}" style="color:#ffb79d;text-decoration:none;">Open site</a>
+        </div>
+        <div class="meta-strip">
+          <span class="meta-chip">Database: ${escapeHtml(engine)}</span>
+          <span class="meta-chip">Messages: ${escapeHtml(messages.length)}</span>
+          <span class="meta-chip">Path: /admin</span>
+        </div>
+      </section>
+      <section class="message-list">${messageCards}</section>
+    </main>
+  </body>
+  </html>`;
 }
 
 function sendFile(response, filePath) {
@@ -207,6 +388,26 @@ async function createServer() {
         database: store.engine,
         totalMessages
       });
+      return;
+    }
+
+    if (request.method === "GET" && pathname === "/api/admin/messages") {
+      const messages = await store.getRecentMessages();
+      sendJson(response, 200, {
+        status: "ok",
+        database: store.engine,
+        totalMessages: messages.length,
+        messages
+      });
+      return;
+    }
+
+    if (request.method === "GET" && pathname === "/admin") {
+      const messages = await store.getRecentMessages();
+      response.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8"
+      });
+      response.end(renderAdminPage(messages, store.engine));
       return;
     }
 

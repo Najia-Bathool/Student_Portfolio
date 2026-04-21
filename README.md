@@ -58,6 +58,8 @@ On Windows PowerShell, you can also run `launch-local.ps1`.
 
 - `GET /api/health` verifies that the backend and database are running
 - `POST /api/contact` stores contact messages in a local SQLite database
+- `GET /api/admin/messages` returns stored messages for a simple admin view
+- `GET /admin` shows a browser-based admin page for submitted messages
 - The server listens on `PORT` and `HOST`, which makes cloud deployment easier
 - Set `DATABASE_URL` to switch from SQLite to PostgreSQL in hosted environments
 - Set `SITE_URL` to inject the live production URL into metadata and sitemap responses

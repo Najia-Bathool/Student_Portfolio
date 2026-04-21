@@ -70,3 +70,21 @@ test("POST /api/contact rejects invalid input", async () => {
   assert.equal(response.status, 400);
   assert.ok(body.error);
 });
+
+test("GET /api/admin/messages returns stored messages", async () => {
+  const response = await fetch("http://127.0.0.1:8123/api/admin/messages");
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.status, "ok");
+  assert.ok(Array.isArray(body.messages));
+});
+
+test("GET /admin returns html admin view", async () => {
+  const response = await fetch("http://127.0.0.1:8123/admin");
+  const body = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(body, /Admin View/);
+  assert.match(body, /Submitted contact messages/);
+});

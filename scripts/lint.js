@@ -50,6 +50,10 @@ if (!server.includes("SITE_URL") && !server.includes("siteUrl")) {
   failures.push("server.js: expected SITE_URL handling");
 }
 
+if (!server.includes("/admin")) {
+  failures.push("server.js: expected admin view route");
+}
+
 if (failures.length > 0) {
   console.error("Lint checks failed:");
   failures.forEach((failure) => console.error(`- ${failure}`));
