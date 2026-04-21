@@ -1,0 +1,16 @@
+{
+  "name": "Najia Bathool Student Portfolio",
+  "short_name": "Portfolio",
+  "start_url": "__SITE_URL__/",
+  "display": "standalone",
+  "background_color": "#f3efe5",
+  "theme_color": "#c4512d",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
