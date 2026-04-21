@@ -9,12 +9,14 @@ const projectSummary = document.querySelector("#project-summary");
 const contactForm = document.querySelector("#contact-form");
 const formStatus = document.querySelector("#form-status");
 const formReset = document.querySelector("#form-reset");
+const submitMessageButton = document.querySelector("#submit-message");
 const currentYear = document.querySelector("#current-year");
 const copyEmailButton = document.querySelector("#copy-email");
 const scrollTopButton = document.querySelector("#scroll-top");
 const profileEmail = document.querySelector("#profile-email");
 const contactEmailLink = document.querySelector("#contact-email-link");
 const themeStorageKey = "student-portfolio-theme";
+const statusEndpoint = document.body.dataset.statusEndpoint || "/api/health";
 const portfolioConfig = {
   email: "najiabathool@gmail.com"
 };
@@ -96,16 +98,48 @@ filters.forEach((filterButton) => {
 updateProjectSummary();
 
 if (contactForm && formStatus) {
-  contactForm.addEventListener("submit", (event) => {
+  contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const formData = new FormData(contactForm);
-    const name = String(formData.get("name") || "").trim();
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      message: String(formData.get("message") || "").trim()
+    };
 
-    formStatus.textContent = name
-      ? `Thanks, ${name}. Your message has been captured for this portfolio demo.`
-      : "Your message has been captured for this portfolio demo.";
+    if (submitMessageButton) {
+      submitMessageButton.disabled = true;
+      submitMessageButton.textContent = "Sending...";
+    }
 
-    contactForm.reset();
+    formStatus.textContent = "Saving your message...";
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to save your message right now.");
+      }
+
+      formStatus.textContent = result.message;
+      contactForm.reset();
+    } catch (error) {
+      formStatus.textContent = error.message.includes("Failed to fetch")
+        ? "Start the Node server to enable backend contact storage."
+        : error.message;
+    } finally {
+      if (submitMessageButton) {
+        submitMessageButton.disabled = false;
+        submitMessageButton.textContent = "Send Message";
+      }
+    }
   });
 }
 
@@ -148,6 +182,25 @@ if (scrollTopButton) {
   scrollTopButton.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+}
+
+if (formStatus) {
+  fetch(statusEndpoint)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Offline");
+      }
+
+      return response.json();
+    })
+    .then((result) => {
+      if (result.status === "ok") {
+        formStatus.textContent = "Backend connected. Contact messages will be saved locally.";
+      }
+    })
+    .catch(() => {
+      formStatus.textContent = "Frontend preview mode detected. Start the Node server for backend features.";
+    });
 }
 
 if (sections.length && navItems.length) {

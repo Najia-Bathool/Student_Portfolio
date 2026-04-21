@@ -1,13 +1,21 @@
 # Student Portfolio Website
 
-This is a responsive one-page student portfolio website built with HTML, CSS, and JavaScript.
+This is a responsive student portfolio website built with HTML, CSS, JavaScript, a Node.js backend, and a database layer that supports SQLite locally and PostgreSQL for hosted deployment.
 
 ## Files
 
 - `index.html` - page structure and content
 - `404.html` - fallback page for static hosting
 - `styles.css` - layout, colors, responsiveness, and animations
-- `script.js` - mobile menu, project filters, contact form demo behavior, and scroll reveal effects
+- `script.js` - mobile menu, project filters, backend contact form behavior, and scroll reveal effects
+- `server.js` - local web server and backend API
+- `db/init.sql` - SQLite schema for storing contact messages
+- `tests/server.test.js` - backend API tests
+- `scripts/lint.js` - simple project validation checks
+- `.github/workflows/ci.yml` - GitHub Actions CI workflow
+- `WORKFLOW.md` - coverage of the workflow shown in the reference image
+- `GITHUB_SETUP.md` - steps to publish this project to GitHub
+- `Procfile` and `render.yaml` - quick deployment helpers for Node.js hosts
 - `resume.txt` - sample downloadable resume content
 - `netlify.toml` - optional static hosting config for Netlify
 - `robots.txt` and `sitemap.xml` - basic search engine and crawler support
@@ -20,9 +28,13 @@ This is a responsive one-page student portfolio website built with HTML, CSS, an
 
 ## How to Run
 
-Open `index.html` in any web browser.
+For the complete project workflow, run:
 
-Or run `start-server.bat` and visit `http://localhost:8000`.
+`node --experimental-sqlite server.js`
+
+Then visit `http://127.0.0.1:8000`.
+
+You can still open `index.html` directly in a browser for a front-end-only preview.
 
 For one-click local preview, run `launch-local.bat`.
 
@@ -40,7 +52,20 @@ On Windows PowerShell, you can also run `launch-local.ps1`.
 - Education section
 - Timeline section
 - Testimonials section
-- Contact section with demo form
+- Contact section with backend-connected form
+
+## Backend Features
+
+- `GET /api/health` verifies that the backend and database are running
+- `POST /api/contact` stores contact messages in a local SQLite database
+- The server listens on `PORT` and `HOST`, which makes cloud deployment easier
+- Set `DATABASE_URL` to switch from SQLite to PostgreSQL in hosted environments
+- Set `SITE_URL` to inject the live production URL into metadata and sitemap responses
+
+## Quality Checks
+
+- `node scripts/lint.js`
+- `node --experimental-sqlite --test --test-isolation=none tests/*.test.js`
 
 ## Customize It
 
@@ -59,5 +84,6 @@ Update `resume.txt` with your real resume content, or replace it with your own d
 
 ## Notes
 
-- The contact form is a front-end demo and does not send email.
-- The site is fully static, so no setup or installation is required.
+- The contact form now saves messages locally when the Node server is running.
+- If `DATABASE_URL` is provided, the app expects the `pg` package and uses PostgreSQL instead of SQLite.
+- Remote Git hosting, live hosting, domain setup, and FTP still require external accounts and credentials.

@@ -269,6 +269,11 @@ textarea:focus-visible {
   box-shadow: 0 12px 28px rgba(196, 81, 45, 0.28);
 }
 
+.button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
 .button.secondary {
   border-color: var(--line);
   color: var(--text);
@@ -448,7 +453,8 @@ textarea:focus-visible {
 .skills-grid,
 .education-grid,
 .achievement-grid,
-.testimonial-grid {
+.testimonial-grid,
+.workflow-grid {
   display: grid;
   gap: 1.2rem;
 }
@@ -463,7 +469,8 @@ textarea:focus-visible {
 .skill-panel,
 .education-card,
 .achievement-card,
-.testimonial-grid blockquote {
+.testimonial-grid blockquote,
+.workflow-card {
   padding: 1.5rem;
   border-radius: var(--radius-lg);
 }
@@ -486,6 +493,30 @@ textarea:focus-visible {
 .skills-grid,
 .achievement-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.workflow-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.workflow-card {
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(255, 248, 235, 0.7));
+  box-shadow: var(--shadow);
+}
+
+.workflow-card h3 {
+  margin-top: 0.9rem;
+  margin-bottom: 0.75rem;
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.workflow-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
 }
 
 .skill-panel ul {
@@ -774,6 +805,7 @@ textarea:focus-visible {
   .project-highlight,
   .achievement-grid,
   .testimonial-grid,
+  .workflow-grid,
   .contact-panel {
     grid-template-columns: 1fr;
   }
@@ -892,6 +924,7 @@ textarea:focus-visible {
   .project-grid,
   .achievement-grid,
   .testimonial-grid,
+  .workflow-grid,
   .spotlight-panel,
   .project-highlight,
   .contact-panel {

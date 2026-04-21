@@ -12,7 +12,10 @@
   <meta property="og:title" content="Najia Bathool | Student Portfolio">
   <meta property="og:description" content="Portfolio of Najia Bathool featuring academic projects, skills, and education.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="__SITE_URL__/">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="application-name" content="Najia Bathool Portfolio">
+  <link rel="canonical" href="__SITE_URL__/">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +37,7 @@
         "addressCountry": "India"
       },
       "jobTitle": "BCA Student",
-      "url": "#home",
+      "url": "__SITE_URL__/",
       "sameAs": [
         "https://www.linkedin.com/in/najia-bathool-312741380?utm_source=share_via&utm_content=profile&utm_medium=member_android",
         "https://github.com/Najia-Bathool"
@@ -48,7 +51,7 @@
     }
   </script>
 </head>
-<body>
+<body data-status-endpoint="/api/health">
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="site-shell">
     <header class="hero" id="home">
@@ -60,6 +63,7 @@
           <a href="#about">About</a>
           <a href="#skills">Skills</a>
           <a href="#projects">Projects</a>
+          <a href="#workflow">Workflow</a>
           <a href="#achievements">Achievements</a>
           <a href="#education">Education</a>
           <a href="#contact">Contact</a>
@@ -262,6 +266,35 @@
         </div>
       </section>
 
+      <section class="section workflow" id="workflow">
+        <div class="section-heading">
+          <p class="eyebrow">Workflow</p>
+          <h2>This project now includes the wider web development flow shown in your reference image.</h2>
+        </div>
+        <div class="workflow-grid">
+          <article class="workflow-card">
+            <span class="tag">Frontend</span>
+            <h3>HTML, CSS, JavaScript</h3>
+            <p>The portfolio UI remains responsive, polished, and ready for browser-based presentation.</p>
+          </article>
+          <article class="workflow-card">
+            <span class="tag">Backend</span>
+            <h3>Node.js Server</h3>
+            <p>A local backend now serves the site and handles real contact form submissions.</p>
+          </article>
+          <article class="workflow-card">
+            <span class="tag">Database</span>
+            <h3>SQLite Storage</h3>
+            <p>Submitted messages are saved locally so the project includes a working data layer.</p>
+          </article>
+          <article class="workflow-card">
+            <span class="tag">CI</span>
+            <h3>Testing and Linting</h3>
+            <p>GitHub Actions and local checks are included so the project can move through a real Git workflow.</p>
+          </article>
+        </div>
+      </section>
+
       <section class="section achievements" id="achievements">
         <div class="section-heading">
           <p class="eyebrow">Achievements</p>
@@ -378,7 +411,7 @@
             <span>Message</span>
             <textarea name="message" rows="5" placeholder="Tell me about your project or opportunity." required></textarea>
           </label>
-          <button type="submit" class="button primary">Send Message</button>
+          <button type="submit" class="button primary" id="submit-message">Send Message</button>
           <button type="reset" class="button secondary" id="form-reset">Clear Form</button>
           <p class="form-status" id="form-status" aria-live="polite"></p>
         </form>
@@ -386,8 +419,8 @@
     </main>
 
     <footer class="footer">
-      <p>&copy; <span id="current-year">2026</span> Najia Bathool. Built as a student portfolio website.</p>
-      <p class="footer-note">Update the remaining GitHub link and resume file before publishing.</p>
+      <p>&copy; <span id="current-year">2026</span> Najia Bathool. Built as a student portfolio website with a backend workflow.</p>
+      <p class="footer-note">Next step outside this folder: connect the repository to Git hosting and deploy it live.</p>
     </footer>
   </div>
 
