@@ -1,0 +1,30 @@
+NAJIA BATHOOL
+BCA Student
+Bangalore, India
+najiabathool@gmail.com
+
+PROFILE
+BCA student at Kristu Jayanti University with strong interest in coding, communication, problem solving, and creative expression.
+
+EDUCATION
+Bachelor of Computer Applications
+Kristu Jayanti University
+2023 - 2026
+
+SKILLS
+Coding
+Communication Skills
+Problem Solving Ability
+Calligraphy
+Teamwork
+Creative Thinking
+
+PROJECTS
+Student Management System
+System for managing student records, academic details, and essential information in an organized way.
+
+Online Voting System
+Digital voting project designed to support secure and simple online voting workflows.
+
+NOTE
+GitHub: https://github.com/Najia-Bathool
